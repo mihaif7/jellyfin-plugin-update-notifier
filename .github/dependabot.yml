@@ -14,13 +14,12 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       include: "scope"
+    # The Jellyfin packages set the oldest server the plugin loads on: a build
+    # against 12.4 fails to load on 12.0-12.3. They move only on purpose, with
+    # TARGET_ABIS in release.yml.
+    ignore:
+      - dependency-name: "Jellyfin.*"
     groups:
-      jellyfin-dependencies:
-        patterns:
-          - "Jellyfin.*"
-        update-types:
-          - "minor"
-          - "patch"
       analyzers:
         patterns:
           - "*.Analyzers"

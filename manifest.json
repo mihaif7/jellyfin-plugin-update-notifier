@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/mihaif7/jellyfin-plugin-update-notifier/main/docs/images/logo.png",
     "versions": [
       {
+        "version": "1.4.0.0",
+        "changelog": "## ✨ New Features\n\n- **Auto-updates tab**: lists plugins that Jellyfin's Update Plugins task skips because their auto-updates are off, with each plugin's status and `meta.json` path.\n- **How to turn it back on**: step-by-step instructions on the tab. The plugin only reports and never changes another plugin.\n\n## 🎨 Improvements\n\n- **One release for all of Jellyfin 12**: each version is now published once, for 12.0, so every 12.x server picks it up without a duplicate entry.\n- **Phone layout**: the tabs fit on narrow screens.\n\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/mihaif7/jellyfin-plugin-update-notifier/releases/download/v1.4.0.0/updatenotifier_1.4.0.0_12.0.zip",
+        "checksum": "ca90f1f2e3e499d11ad7da4a51b7f715",
+        "timestamp": "2026-12-04T10:11:40.0000000Z"
+      },
+      {
         "version": "1.3.0.0",
         "changelog": "## ✨ New Features\r\n\r\n- **Notify chosen users**: tick non-admin users on the new **Settings** tab to show them the badge too.\r\n- **Counts only**: they see how many plugins changed, and can't dismiss or restart.\r\n\r\n## 🎨 Improvements\r\n\r\n- **Tabbed plugin page**: the page is split into **Updates** and **Settings** tabs.\r\n\r\n",
         "targetAbi": "12.0.0.0",

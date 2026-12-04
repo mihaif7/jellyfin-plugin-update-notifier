@@ -20,7 +20,7 @@
 
 > [!NOTE]
 > **Jellyfin 12 only.** The plugin uses APIs that do not exist in 10.x. Each
-> release is published for both 12.0 and 12.1, so either picks it up.
+> release targets 12.0, so every 12.x server picks it up.
 
 <p align="center">
   <img alt="Avatar badge and profile-menu entry" src="docs/images/badge.jpg" width="45%" />

@@ -19,6 +19,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
         serviceCollection.AddSingleton<UpdateTracker>();
+        serviceCollection.AddSingleton<AutoUpdateAudit>();
         serviceCollection.AddSingleton<IEventConsumer<PluginInstallingEventArgs>, PluginUpdateEventConsumer>();
         serviceCollection.AddSingleton<IEventConsumer<PluginUpdatedEventArgs>, PluginUpdateEventConsumer>();
         serviceCollection.AddSingleton<IEventConsumer<PluginInstalledEventArgs>, PluginUpdateEventConsumer>();

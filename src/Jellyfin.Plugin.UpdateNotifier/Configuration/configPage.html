@@ -325,11 +325,57 @@
                 color: var(--primary-accent-color, #00a4dc);
             }
 
+            /* Auto-updates tab: one compact row per plugin. */
+            #UpdateNotifierPage .pun-tab-count {
+                margin-left: 6px;
+                padding: 0 7px;
+                border-radius: 10px;
+                background: var(--pun-border-strong);
+                font-size: 0.8em;
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+            }
+            #UpdateNotifierPage .pun-howto {
+                margin: 0 0 28px;
+                padding-left: 1.3em;
+                line-height: 1.6;
+                color: var(--pun-text-muted);
+            }
+            #UpdateNotifierPage .pun-howto code,
+            #UpdateNotifierPage .pun-path code {
+                background: var(--pun-border);
+                border-radius: 4px;
+                padding: 0.1em 0.35em;
+                font-size: 0.92em;
+            }
+            #UpdateNotifierPage .pun-au-list { gap: 10px; }
+            #UpdateNotifierPage .pun-au-list .pun-card-head { font-size: 1em; padding: 12px 20px; }
+            #UpdateNotifierPage .pun-au-list .pun-card-body { padding: 12px 20px 14px; }
+            #UpdateNotifierPage .pun-path {
+                color: var(--pun-text-muted);
+                font-size: 0.9em;
+                overflow-wrap: anywhere;
+            }
+            #UpdateNotifierPage .pun-path code { font-size: 1em; }
+            #UpdateNotifierPage .pun-status {
+                padding: 1px 8px;
+                border-radius: 10px;
+                background: rgba(220, 53, 69, 0.15);
+                color: #ff6b6b;
+                font-size: 0.78em;
+                font-weight: 600;
+            }
+
             @media (max-width: 600px) {
                 #UpdateNotifierPage .pun-banner { flex-wrap: wrap; }
                 #UpdateNotifierPage .pun-card-head { padding: 12px 16px; }
                 #UpdateNotifierPage .pun-card-body { padding: 16px; }
                 #UpdateNotifierPage .pun-tab { padding: 8px 14px; }
+            }
+            /* Three pills with icons overflow a phone; the labels alone fit. */
+            @media (max-width: 480px) {
+                #UpdateNotifierPage .pun-tab-bar { gap: 8px; }
+                #UpdateNotifierPage .pun-tab .material-icons { display: none; }
             }
         </style>
 
@@ -342,6 +388,9 @@
                     <div class="pun-tab-bar" role="tablist">
                         <button type="button" class="pun-tab active" role="tab" id="punTabUpdates" data-tab="punUpdatesPanel" aria-selected="true" aria-controls="punUpdatesPanel">
                             <span class="material-icons" aria-hidden="true">system_update_alt</span>Updates
+                        </button>
+                        <button type="button" class="pun-tab" role="tab" id="punTabAuto" data-tab="punAutoPanel" aria-selected="false" aria-controls="punAutoPanel">
+                            <span class="material-icons" aria-hidden="true">update_disabled</span>Auto-updates<span class="pun-tab-count" id="punAutoCount" style="display:none;"></span>
                         </button>
                         <button type="button" class="pun-tab" role="tab" id="punTabSettings" data-tab="punSettingsPanel" aria-selected="false" aria-controls="punSettingsPanel">
                             <span class="material-icons" aria-hidden="true">settings</span>Settings
@@ -393,6 +442,11 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <div id="punAutoPanel" role="tabpanel" aria-labelledby="punTabAuto" style="display:none;">
+                        <p class="pun-summary" id="punAutoSummary">Loading&hellip;</p>
+                        <div id="punAutoBody"></div>
                     </div>
 
                     <div id="punSettingsPanel" role="tabpanel" aria-labelledby="punTabSettings" style="display:none;">
@@ -679,6 +733,8 @@
                         .then(function (status) {
                             render(status);
                             renderHistorySection(status.HistoryCount || 0);
+                            // Fills the tab's count without opening it.
+                            loadAuto();
                             Dashboard.hideLoadingMsg();
                         })
                         .catch(function () {
@@ -746,6 +802,71 @@
                         });
                 }
 
+                // Read-only on purpose: auto-updates can be off to keep a version
+                // that works, so the tab explains how to turn them on and leaves
+                // the decision, and the file, to the admin.
+                function autoRowHtml(p) {
+                    var status = p.Status && p.Status !== 'Active'
+                        ? '<span class="pun-status">' + esc(p.Status) + '</span>'
+                        : '';
+                    return '<div class="pun-card">'
+                        + '<div class="pun-card-head">'
+                        + '<span class="material-icons pun-card-icon" aria-hidden="true">extension</span>'
+                        + '<span class="pun-card-name">' + esc(p.Name) + '</span>'
+                        + status
+                        + '<span class="pun-card-version">' + esc(p.Version) + '</span>'
+                        + '</div>'
+                        + '<div class="pun-card-body"><div class="pun-path"><code>' + esc(p.MetaPath) + '</code></div></div>'
+                        + '</div>';
+                }
+
+                function setAutoCount(n) {
+                    var badge = page.querySelector('#punAutoCount');
+                    badge.textContent = n;
+                    badge.style.display = n > 0 ? '' : 'none';
+                }
+
+                function renderAuto(plugins) {
+                    var summary = page.querySelector('#punAutoSummary');
+                    var body = page.querySelector('#punAutoBody');
+                    setAutoCount(plugins.length);
+
+                    if (!plugins.length) {
+                        summary.textContent = 'Jellyfin\'s Update Plugins task can update every installed plugin.';
+                        body.innerHTML = '<div class="pun-empty">'
+                            + '<span class="material-icons" aria-hidden="true">check_circle</span>'
+                            + '<span>Every installed plugin has auto-updates turned on.</span>'
+                            + '</div>';
+                        return;
+                    }
+
+                    summary.textContent = (plugins.length === 1 ? '1 plugin has' : plugins.length + ' plugins have')
+                        + ' auto-updates turned off, so Jellyfin\'s Update Plugins task skips '
+                        + (plugins.length === 1 ? 'it' : 'them') + '.';
+
+                    body.innerHTML = '<p class="pun-hint">Jellyfin has no switch for this in the dashboard. To turn auto-updates back on for a plugin:</p>'
+                        + '<ol class="pun-howto">'
+                        + '<li>Stop Jellyfin. While it runs it keeps its own copy of the file and can write it back over your change.</li>'
+                        + '<li>Open the <code>meta.json</code> shown under the plugin, change <code>"autoUpdate": false</code> to <code>"autoUpdate": true</code> and save.</li>'
+                        + '<li>Start Jellyfin. The next Update Plugins run will include the plugin.</li>'
+                        + '</ol>'
+                        + '<p class="pun-hint">Auto-updates can be off on purpose, for example to stay on a version that works. '
+                        + 'Jellyfin also turns them off for a plugin it finds installed by hand. Turning them on only helps '
+                        + 'if one of your repositories carries the plugin.</p>'
+                        + '<div class="pun-list pun-au-list">' + plugins.map(autoRowHtml).join('') + '</div>';
+                }
+
+                function loadAuto() {
+                    return ApiClient.getJSON(ApiClient.getUrl('PluginUpdateNotifier/autoupdate'))
+                        .then(function (res) {
+                            renderAuto((res && res.Plugins) || []);
+                        })
+                        .catch(function () {
+                            page.querySelector('#punAutoSummary').textContent =
+                                'Could not load the auto-update settings.';
+                        });
+                }
+
                 function showTab(panelId) {
                     Array.prototype.forEach.call(page.querySelectorAll('.pun-tab'), function (tab) {
                         var on = tab.getAttribute('data-tab') === panelId;
@@ -755,6 +876,7 @@
                     });
                     // Refetched on every visit, so users added meanwhile show up.
                     if (panelId === 'punSettingsPanel') loadSettings();
+                    if (panelId === 'punAutoPanel') loadAuto();
                 }
 
                 Array.prototype.forEach.call(page.querySelectorAll('.pun-tab'), function (tab) {

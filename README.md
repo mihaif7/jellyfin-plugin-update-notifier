@@ -20,7 +20,7 @@
 
 > [!NOTE]
 > **Jellyfin 12 only.** The plugin uses APIs that do not exist in 10.x. Each
-> release is published for both 12.0 and 12.1, so either picks it up.
+> release targets 12.0, so every 12.x server picks it up.
 
 <p align="center">
   <img alt="Avatar badge and profile-menu entry" src="docs/images/badge.jpg" width="45%" />
@@ -40,6 +40,7 @@
 - **Dashboard page**: lists every changed plugin, its old → new version, and the release changelog, themed to match your server.
 - **Installs, updates and removals**: uninstalling a plugin needs a restart too, so removals are tracked and badged like any other change.
 - **History**: each restart files the changes it applied into *Previously applied*, so you can still see what landed last week when something starts misbehaving.
+- **Auto-update check**: the *Auto-updates* tab lists plugins that Jellyfin's *Update Plugins* task skips because their auto-updates are off, with each plugin's `meta.json` and steps to turn it back on. It only reports and never changes another plugin.
 - **One-click dismiss**: dismissing is shared across every browser and device, not stored per-browser.
 - **Self-clearing**: the notice clears automatically on the next restart, since a restart is exactly what it was asking for.
 

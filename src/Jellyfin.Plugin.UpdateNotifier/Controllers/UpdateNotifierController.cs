@@ -23,16 +23,19 @@ namespace Jellyfin.Plugin.UpdateNotifier.Controllers;
 public class UpdateNotifierController : ControllerBase
 {
     private readonly UpdateTracker _tracker;
+    private readonly AutoUpdateAudit _autoUpdateAudit;
     private readonly IApplicationHost _applicationHost;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateNotifierController"/> class.
     /// </summary>
     /// <param name="tracker">The update tracker.</param>
+    /// <param name="autoUpdateAudit">The auto-update audit.</param>
     /// <param name="applicationHost">The application host.</param>
-    public UpdateNotifierController(UpdateTracker tracker, IApplicationHost applicationHost)
+    public UpdateNotifierController(UpdateTracker tracker, AutoUpdateAudit autoUpdateAudit, IApplicationHost applicationHost)
     {
         _tracker = tracker;
+        _autoUpdateAudit = autoUpdateAudit;
         _applicationHost = applicationHost;
     }
 
@@ -65,6 +68,21 @@ public class UpdateNotifierController : ControllerBase
     public ActionResult<HistoryResponse> GetHistory()
     {
         return new HistoryResponse { Records = _tracker.GetHistory() };
+    }
+
+    /// <summary>
+    /// Gets the installed plugins whose auto-updates are turned off.
+    /// </summary>
+    /// <remarks>
+    /// Admin-only like the rest of this controller: the entries carry server paths.
+    /// </remarks>
+    /// <response code="200">Plugins returned.</response>
+    /// <returns>The auto-update payload.</returns>
+    [HttpGet("autoupdate")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<AutoUpdateResponse> GetAutoUpdate()
+    {
+        return new AutoUpdateResponse { Plugins = _autoUpdateAudit.GetDisabled() };
     }
 
     /// <summary>

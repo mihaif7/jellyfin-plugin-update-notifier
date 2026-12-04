@@ -99,8 +99,7 @@ public class UpdateTracker
                 SourceUrl = sourceUrl,
                 // Jellyfin's own isUpdate flag is only true when the same version
                 // is reinstalled, so derive it from what was installed before.
-                Kind = oldVersion is not null
-                    && !string.Equals(oldVersion, newVersion, StringComparison.Ordinal)
+                Kind = (oldVersion is not null && !string.Equals(oldVersion, newVersion, StringComparison.Ordinal))
                     ? PluginChangeKind.Updated
                     : PluginChangeKind.Installed,
                 TimestampUtc = DateTime.UtcNow,
